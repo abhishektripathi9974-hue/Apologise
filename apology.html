@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You 💔</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================
+       RESET & TOKENS
+    =========================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0d0810;   /* near-black with a purple undertone */
+      --surface:     #1c1028;   /* card surface – deep violet */
+      --surface2:    #221530;
+      --accent:      #c0392b;
+      --accent-glow: #e74c3c;
+      --rose:        #e8628a;   /* warm rose for letter highlights */
+      --text:        #f0e6ee;
+      --muted:       #8a7090;
+      --font:        'Montserrat', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ===========================
+       GLOBAL CANVAS BACKGROUND
+       Full-page particle field —
+       rendered behind everything
+    =========================== */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Every section sits above canvas */
+    section, footer { position: relative; z-index: 1; }
+
+    /* Slow full-page gradient that shifts like a deep night sky */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(120,30,80,.35) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 50% at 80% 80%, rgba(60,10,90,.4) 0%, transparent 55%),
+        radial-gradient(ellipse 100% 80% at 50% 50%, rgba(10,5,20,1) 40%, transparent 100%);
+      animation: bgShift 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes bgShift {
+      0%   { opacity: 1; filter: hue-rotate(0deg);   }
+      50%  { opacity: .9; filter: hue-rotate(15deg);  }
+      100% { opacity: 1; filter: hue-rotate(-10deg);  }
+    }
+
+    /* ===========================
+       SECTION 1 — LANDING
+    =========================== */
+    #landing {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      overflow: hidden;
+    }
+
+    #heart-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: clamp(76px, 22vw, 124px);
+      line-height: 1;
+      filter: drop-shadow(0 0 0px transparent);
+      transition: filter .4s ease;
+      user-select: none;
+    }
+
+    #heart-btn.healed {
+      animation: heartbeat 1.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px rgba(231,76,60,.9));
+    }
+
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1);    }
+      14%      { transform: scale(1.2);  }
+      28%      { transform: scale(1);    }
+      42%      { transform: scale(1.12); }
+      70%      { transform: scale(1);    }
+    }
+
+    #tagline {
+      font-size: clamp(15px, 4.5vw, 22px);
+      font-weight: 300;
+      letter-spacing: .04em;
+      text-align: center;
+      color: var(--text);
+      opacity: 1;
+      transition: opacity 2s ease;
+      padding: 0 32px;
+      text-shadow: 0 0 20px rgba(232,98,138,.4);
+    }
+
+    #tagline.fade-out { opacity: 0; }
+
+    #scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: .4;
+      animation: nudge 2.4s ease-in-out infinite;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: opacity .4s ease;
+    }
+    #scroll-hint span { font-size: 20px; }
+
+    @keyframes nudge {
+      0%,100% { transform: translateY(0);   }
+      50%      { transform: translateY(9px); }
+    }
+
+    /* ===========================
+       SECTION 2 — CAROUSEL
+    =========================== */
+    #carousel-section { padding: 64px 0 44px; }
+
+    .section-label {
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    #carousel {
+      display: flex;
+      gap: 18px;
+      overflow-x: scroll;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 24px 24px;
+      scrollbar-width: none;
+    }
+    #carousel::-webkit-scrollbar { display: none; }
+
+    .card {
+      flex: 0 0 min(72vw, 276px);
+      aspect-ratio: 1 / 1;
+      scroll-snap-align: center;
+      background: linear-gradient(145deg, var(--surface2), var(--surface));
+      border-radius: 26px;
+      border: 1px solid rgba(232,98,138,.14);
+      box-shadow: 0 10px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(192,57,43,.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      text-align: center;
+      gap: 14px;
+      transition: transform .2s ease;
+    }
+    .card:active { transform: scale(0.97); }
+
+    .card-icon  { font-size: 30px; }
+    .card-main  {
+      font-size: clamp(19px, 5.5vw, 24px);
+      font-weight: 700;
+      color: var(--rose);
+      line-height: 1.3;
+    }
+    .card-sub {
+      font-size: clamp(12px, 3.5vw, 13px);
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ===========================
+       SECTION 3 — LETTER
+    =========================== */
+    #letter-section {
+      position: relative;
+      padding: 72px 28px 64px;
+      overflow: hidden;
+    }
+
+    /* Drifting orbs behind letter — CSS only */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(70px);
+      opacity: 0;
+      animation: orbDrift 16s ease-in-out infinite;
+    }
+    .orb-1 {
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(192,57,43,.3), transparent 70%);
+      top: -80px; left: -90px;
+      animation-duration: 17s; animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(160,50,180,.25), transparent 70%);
+      bottom: 0; right: -60px;
+      animation-duration: 20s; animation-delay: 6s;
+    }
+    .orb-3 {
+      width: 150px; height: 150px;
+      background: radial-gradient(circle, rgba(232,98,138,.2), transparent 70%);
+      top: 45%; left: 35%;
+      animation-duration: 22s; animation-delay: 11s;
+    }
+
+    @keyframes orbDrift {
+      0%   { opacity: 0; transform: translateY(0) scale(1); }
+      20%  { opacity: 1; }
+      55%  { opacity: .7; transform: translateY(-28px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(12px) scale(.95); }
+    }
+
+    /* ── Letter content reveal ── */
+    #letter-content {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(38px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    #letter-content.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-eyebrow {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 16px;
+    }
+
+    .letter-heading {
+      font-size: clamp(24px, 7.5vw, 36px);
+      font-weight: 700;
+      line-height: 1.22;
+      margin-bottom: 36px;
+      color: var(--text);
+    }
+    .letter-heading em {
+      font-style: normal;
+      color: var(--rose);
+    }
+
+    /* ── Body typography ── */
+    .letter-body { line-height: 1.8; }
+
+    .lp {            /* normal paragraph */
+      font-size: clamp(14px, 4vw, 15.5px);
+      font-weight: 300;
+      color: #cdb5c0;
+      margin-bottom: 20px;
+    }
+
+    .lp-soft {       /* extra soft / confession lines */
+      font-size: clamp(13.5px, 3.8vw, 15px);
+      font-weight: 300;
+      color: #a88898;
+      font-style: italic;
+      margin-bottom: 20px;
+      padding-left: 14px;
+      border-left: 2px solid rgba(232,98,138,.25);
+    }
+
+    .lp-peak {       /* emotional peak — caps section */
+      font-size: clamp(15px, 4.5vw, 17px);
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.65;
+      margin-bottom: 24px;
+      letter-spacing: .01em;
+    }
+    .lp-peak .highlight {
+      color: var(--rose);
+    }
+
+    .lp-close {      /* closing love note */
+      font-size: clamp(16px, 5vw, 19px);
+      font-weight: 700;
+      color: var(--rose);
+      line-height: 1.6;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .lp-close-soft {
+      font-size: clamp(13px, 3.8vw, 14.5px);
+      font-weight: 300;
+      color: #a88898;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* thin decorative divider */
+    .ldiv {
+      width: 52px;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--rose), transparent);
+      border: none;
+      margin: 32px 0;
+    }
+
+    /* quote-style pull block */
+    .lquote {
+      background: rgba(232,98,138,.07);
+      border-left: 3px solid rgba(232,98,138,.45);
+      border-radius: 0 10px 10px 0;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      font-size: clamp(14px, 4vw, 15px);
+      font-weight: 400;
+      color: #d4a8b8;
+      line-height: 1.75;
+      font-style: italic;
+    }
+
+    /* ===========================
+       SECTION 4 — GIF
+    =========================== */
+    #gif-section {
+      padding: 20px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .gif-placeholder {
+      width: 150px; height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 48px;
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.5), 0 0 0 2px rgba(192,57,43,.25);
+    }
+    .gif-placeholder span { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+
+    .gif-frame {
+      border-radius: 20px; overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,.5), 0 0 0 2px rgba(192,57,43,.3);
+    }
+    .gif-frame img { display: block; width: 150px; max-width: 150px; }
+
+    .gif-caption { font-size: 14px; font-weight: 300; color: var(--muted); letter-spacing: .04em; }
+    .gif-caption strong {
+      display: block; font-size: 19px; font-weight: 600;
+      color: var(--text); margin-bottom: 5px;
+    }
+
+    /* ===========================
+       FOOTER
+    =========================== */
+    footer {
+      text-align: center; padding: 24px;
+      font-size: 12px; color: rgba(154,122,128,.35); letter-spacing: .06em;
+    }
+
+    /* ===========================
+       REDUCED MOTION
+    =========================== */
+    @media (prefers-reduced-motion: reduce) {
+      #heart-btn.healed { animation: none; }
+      .orb { animation: none; opacity: .45; }
+      #scroll-hint { animation: none; }
+      body::before { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-page animated particle canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+
+  <!-- =========================================
+       SECTION 1 · LANDING
+  ========================================= -->
+  <section id="landing">
+    <button id="heart-btn" aria-label="Tap to heal the heart">💔</button>
+    <p id="tagline">Heal it with your touch and my sorry</p>
+    <div id="scroll-hint" aria-hidden="true">
+      <span>↓</span>scroll
+    </div>
+  </section>
+
+
+  <!-- =========================================
+       SECTION 2 · SORRY CAROUSEL
+  ========================================= -->
+  <section id="carousel-section">
+    <p class="section-label">swipe to read ·</p>
+    <div id="carousel" role="list">
+
+      <div class="card" role="listitem">
+        <div class="card-icon">🙏</div>
+        <p class="card-main">Sorry meri saanu</p>
+        <p class="card-sub">…for being stubborn<br/>when I should've just listened</p>
+      </div>
+
+      <div class="card" role="listitem">
+        <div class="card-icon">💭</div>
+        <p class="card-main">Sorry meri saanu</p>
+        <p class="card-sub">…for every word<br/>that came out wrong</p>
+      </div>
+
+      <div class="card" role="listitem">
+        <div class="card-icon">🌹</div>
+        <p class="card-main">Sorry meri saanu</p>
+        <p class="card-sub">…you mean everything<br/>to me — truly, always</p>
+      </div>
+
+      <div class="card" role="listitem">
+        <div class="card-icon">🤍</div>
+        <p class="card-main">Sorry meri saanu</p>
+        <p class="card-sub">…for every moment<br/>I made you feel unseen</p>
+      </div>
+
+      <div class="card" role="listitem">
+        <div class="card-icon">✨</div>
+        <p class="card-main">Sorry meri saanu</p>
+        <p class="card-sub">…I choose you,<br/>again and always</p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================================
+       SECTION 3 · THE LETTER
+  ========================================= -->
+  <section id="letter-section">
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <div id="letter-content">
+
+      <p class="letter-eyebrow">a letter for you</p>
+
+      <h2 class="letter-heading">
+        What my heart<br/><em>couldn't say out loud.</em>
+      </h2>
+
+      <div class="letter-body">
+
+        <!-- ── Opening ── -->
+        <p class="lp">
+          I really admire your love yr&nbsp;—
+          the way you love me, the way you care,
+          the way you still show up even when I don't deserve it.
+          You know me better than most people ever will.
+        </p>
+
+        <!-- ── The weakness confession ── -->
+        <p class="lp-soft">
+          Agar koi bhi kuch bhi normally puchata hai,
+          I never made my intentions to say No.
+          I did not learned to say NO&nbsp;—
+          it's my weakness yr..
+        </p>
+
+        <hr class="ldiv" />
+
+        <!-- ── The gravity of that moment ── -->
+        <div class="lquote">
+          Aur o situation kafi alag tha yr&hellip;<br/>
+          Us gravity ko na to main feel kr sakta hu,
+          na tum —<br/><br/>
+          <strong style="font-style:normal; color:#e8628a;">
+            Ki ek maa ko khone ke baad kaisa dard hota hai.
+          </strong>
+        </div>
+
+        <p class="lp">
+          Main sach me us time usse ghuth nhi bol paya,
+          na manipulate kr paya baat ko.
+          Tum khud ek baar socho —
+          maine normally baat karke to bataya bhi nhi
+          ki aisa aisa hai&hellip;
+        </p>
+
+        <hr class="ldiv" />
+
+        <!-- ── No excuses, just sorry ── -->
+        <p class="lp-soft">
+          Koi safai nhi de rha hu baby.
+        </p>
+
+        <p class="lp">
+          I made a mistake.
+          I feel a lot of sorry for it.
+          I apologise — genuinely, fully —
+          for what I did wrong.
+        </p>
+
+        <hr class="ldiv" />
+
+        <!-- ── Emotional peak ── -->
+        <p class="lp-peak">
+          <span class="highlight">You know yr —</span><br/>
+          It was not intentional.<br/>
+          I am so, so sorry.<br/><br/>
+          Main kabhi hurt nhi karana chahata tha.
+          Kabhi nhi.
+          But I did wrong, and I own it completely.
+        </p>
+
+        <hr class="ldiv" />
+
+        <!-- ── Closing love ── -->
+        <p class="lp-close">
+          Love you so much meri saanu. 🌹
+        </p>
+        <p class="lp-close">
+          Apne Avi ki galtiyan to maf kar sakti ho&hellip;
+        </p>
+        <p class="lp-close-soft">
+          Ek baar aur maaf kar do.<br/>
+          So sorry meri jaan. 💔→❤️
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================
+       SECTION 4 · GIF APOLOGY
+  ========================================= -->
+  <section id="gif-section">
+    <p class="section-label">and one last thing ·</p>
+
+    <!--
+      Replace the div below with the gif-frame block once you have your GIF URL:
+
+      <div class="gif-frame">
+        <img src="YOUR_GIF_URL_HERE"
+             alt="A little boy doing sit-ups saying sorry"
+             width="150" height="150" loading="lazy" />
+      </div>
+    -->
+    <div class="gif-placeholder" aria-label="Replace with your sorry GIF">
+      🙇
+      <span>add gif here</span>
+    </div>
+
+    <div class="gif-caption">
+      <strong>I'm really sorry.</strong>
+      More than these words can hold.
+    </div>
+  </section>
+
+  <footer>made with ❤️ just for you</footer>
+
+
+  <!-- =========================================
+       JAVASCRIPT
+  ========================================= -->
+  <script>
+    /* ──────────────────────────────────────────
+       CANVAS BACKGROUND — floating embers/sparks
+    ────────────────────────────────────────── */
+    (function () {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx    = canvas.getContext('2d');
+      let W, H;
+
+      /* Particle config */
+      const COUNT   = 90;   // number of particles
+      const COLORS  = [
+        'rgba(224,80,120,',   // rose
+        'rgba(192,57,43,',    // red
+        'rgba(140,50,180,',   // purple
+        'rgba(255,160,180,',  // light pink
+        'rgba(255,220,220,',  // near white-pink
+      ];
+
+      class Particle {
+        constructor() { this.reset(true); }
+
+        reset(scatter) {
+          this.x  = Math.random() * W;
+          /* if scatter=true on init, spread across full height;
+             else start from bottom so they drift up naturally */
+          this.y  = scatter ? Math.random() * H : H + 10;
+          this.r  = Math.random() * 1.8 + 0.4;        // radius
+          this.vy = -(Math.random() * 0.4 + 0.1);     // upward drift speed
+          this.vx = (Math.random() - 0.5) * 0.25;     // slight horizontal wander
+          this.alpha    = Math.random() * 0.5 + 0.1;
+          this.alphaMax = this.alpha;
+          this.phase = Math.random() * Math.PI * 2;   // for sinusoidal sway
+          this.freq  = Math.random() * 0.008 + 0.004;
+          this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        }
+
+        update(t) {
+          this.y += this.vy;
+          this.x += this.vx + Math.sin(this.phase + t * this.freq) * 0.3;
+          this.alpha = this.alphaMax * (this.y / H);   // fade as they rise
+          if (this.y < -10) this.reset(false);
+        }
+
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          ctx.fillStyle = this.color + Math.max(0, this.alpha).toFixed(2) + ')';
+          ctx.fill();
+        }
+      }
+
+      let particles = [];
+      let rafId;
+      let t = 0;
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        resize();
+        particles = Array.from({ length: COUNT }, () => new Particle());
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        t++;
+        particles.forEach(p => { p.update(t); p.draw(); });
+        rafId = requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        particles.forEach(p => { p.x = Math.random() * W; });
+      }, { passive: true });
+
+      /* Respect reduced-motion */
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        init();
+        loop();
+      }
+    })();
+
+
+    /* ──────────────────────────────────────────
+       HEART HEAL
+    ────────────────────────────────────────── */
+    const heartBtn = document.getElementById('heart-btn');
+    const tagline  = document.getElementById('tagline');
+    let healed     = false;
+
+    heartBtn.addEventListener('click', () => {
+      if (healed) return;
+      healed = true;
+      heartBtn.textContent = '❤️';
+      heartBtn.classList.add('healed');
+      tagline.classList.add('fade-out');
+    });
+
+
+    /* ──────────────────────────────────────────
+       LETTER REVEAL — IntersectionObserver
+    ────────────────────────────────────────── */
+    const letterContent = document.getElementById('letter-content');
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    observer.observe(letterContent);
+
+
+    /* ──────────────────────────────────────────
+       SCROLL HINT — hide after scroll
+    ────────────────────────────────────────── */
+    const scrollHint = document.getElementById('scroll-hint');
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) scrollHint.style.opacity = '0';
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
